@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: feedcust-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: feedcust
+      POSTGRES_PASSWORD: feedcust
+      POSTGRES_DB: feedcust
+    ports:
+      - "5434:5432"
+    volumes:
+      - feedcust_pg:/var/lib/postgresql/data
+
+volumes:
+  feedcust_pg:

@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: feedcust-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: feedcust
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: feedcust
+    volumes:
+      - feedcust_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedcust -d feedcust"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - feedcust
+
+  app:
+    build: .
+    container_name: feedcust-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://feedcust:${POSTGRES_PASSWORD}@postgres:5432/feedcust?schema=public"
+      AUTH_SECRET: ${AUTH_SECRET}
+      AUTH_URL: ${AUTH_URL}
+      AUTH_TRUST_HOST: "true"
+    ports:
+      - "3001:3001"
+    networks:
+      - feedcust
+
+volumes:
+  feedcust_pg:
+
+networks:
+  feedcust:
